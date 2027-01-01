@@ -1,0 +1,99 @@
+gguf: 761 dense/small tensors converted to Q8_0/F32 at load (the file's routed experts keep their types)
+fnx: token_embd.weight and per_layer_token_embd.weight stay in the mapping (FNX_TABLE_PRELOAD=0)
+fnx: FNX_EXPERT_DISK: 24576 routed experts, 31.64 GiB in the mapping, 11.5 GiB of VRAM slots (FNX_EXPERT_VRAM_GIB)
+fnx: 8932 of 24576 routed experts in VRAM slots; the rest stay in the mapping (11.5 GiB), ranked by /home/user/basalt-turing/src/models/qwen4exp/tp2/data/expert-routes.bin
+fnx: FNX_EXPERT_DISK: 15644 routed experts (20.1 GiB) pinned in host RAM as slot images (FNX_EXPERT_HOST_GIB)
+fnx: FNX_L39_ZERO_HEADS=1: zeroing blk.39.attn_output heads 9 & 12 on card 0 (16 blocks)
+fnx: weights read in 0.1 s of reading (0.1 GB from the disk, 0.0 GB from the page cache), placed in 21.0 s
+gguf: released 3.82 GiB of load-time converted tensors (2 kept, 1.26 GiB)
+fnx: FNX_EXPERT_DISK: host tier filled, 20624 MiB pinned in 39.1 s
+fnx: meminfo after the weights: card 0 5021 MiB free of 21999 MiB
+fnx: K/V page: 12 slots (no MTP draft slot)
+fnx: prompt path: 4096 rows, 4 chunks a pass (the cards hold 5021 MiB free after the weights, the K/V pool 106 MiB)
+fnx: NVLink/CUDA P2P enabled between 1 cards (device-memory rings, prompt P2P push)
+fnx: card 0: 68 SMs: the hc read runs its 80 blocks of work on 68
+fnx: warm: prompt path (1100 tokens) ...
+fnx: warm: prompt path done
+fnx: warm: verify windows ...
+prof: T=1 attn 190.00 ms, ffn 629.66 ms, head 1.26 ms
+fnx: warm: verify 1 rows done
+prof: T=2 attn 8.95 ms, ffn 63.12 ms, head 1.26 ms
+prof: T=3 attn 9.46 ms, ffn 30.56 ms, head 1.28 ms
+prof: T=4 attn 10.44 ms, ffn 24.01 ms, head 1.30 ms
+prof: T=5 attn 10.65 ms, ffn 33.66 ms, head 1.35 ms
+prof: T=6 attn 11.50 ms, ffn 26.35 ms, head 1.38 ms
+prof: T=7 attn 12.52 ms, ffn 25.96 ms, head 1.39 ms
+prof: T=8 attn 13.20 ms, ffn 29.95 ms, head 1.41 ms
+prof: T=9 attn 14.30 ms, ffn 32.86 ms, head 1.43 ms
+prof: T=10 attn 15.69 ms, ffn 36.66 ms, head 1.44 ms
+prof: T=11 attn 16.93 ms, ffn 37.79 ms, head 1.46 ms
+prof: T=12 attn 18.03 ms, ffn 41.38 ms, head 1.48 ms
+prof: T=13 attn 20.48 ms, ffn 44.27 ms, head 1.47 ms
+prof: T=14 attn 20.98 ms, ffn 48.30 ms, head 1.46 ms
+prof: T=15 attn 29.09 ms, ffn 51.81 ms, head 3.58 ms
+prof: T=16 attn 23.04 ms, ffn 56.40 ms, head 1.56 ms
+fnx: warm: verify 16 rows done
+sfnx: loaded in 93.1 s, context 4096, MTP K=1, lookup 15, 1 slot(s); 1 cards, sums between them fp16; K/V pool (int8) 8064 positions free; VRAM free 505 MiB
+INFO engine=sfnx version=0.2 spec=1 conversation_cache_mib=0
+READY 4096 stop
+PP 7 8
+RESUME 0
+prof: T=1 attn 8.16 ms, ffn 48.58 ms, head 1.25 ms
+T 314
+prof: T=1 attn 8.12 ms, ffn 27.93 ms, head 1.25 ms
+T 26813
+prof: T=1 attn 8.13 ms, ffn 34.20 ms, head 1.25 ms
+T 271
+prof: T=1 attn 8.13 ms, ffn 60.21 ms, head 1.26 ms
+T 248068
+prof: T=1 attn 8.13 ms, ffn 22.65 ms, head 1.25 ms
+T 198
+prof: T=1 attn 8.12 ms, ffn 46.30 ms, head 1.25 ms
+T 760
+prof: T=1 attn 8.13 ms, ffn 53.58 ms, head 1.25 ms
+T 1156
+prof: T=1 attn 8.12 ms, ffn 49.23 ms, head 1.26 ms
+T 369
+DONE 8 8 4444.4 445.1 length 0 0 0
+sfnx: slot 0: prompt 8 tokens = 0 reused + 8 read in 4444 ms, 8 generated in 445 ms (18.0 tok/s), drafts 0 of 0, 8 rounds (0 with lookup drafts, 55.64 ms a round)
+PP 7 8
+RESUME 0
+prof: T=1 attn 8.15 ms, ffn 6.43 ms, head 1.26 ms
+T 314
+prof: T=1 attn 8.13 ms, ffn 6.42 ms, head 1.25 ms
+T 26813
+prof: T=1 attn 8.14 ms, ffn 6.40 ms, head 1.25 ms
+T 271
+prof: T=1 attn 8.13 ms, ffn 6.41 ms, head 1.26 ms
+T 248068
+prof: T=1 attn 8.14 ms, ffn 6.39 ms, head 1.25 ms
+T 198
+prof: T=1 attn 8.12 ms, ffn 6.39 ms, head 1.25 ms
+T 760
+prof: T=1 attn 8.13 ms, ffn 6.40 ms, head 1.25 ms
+T 1156
+prof: T=1 attn 8.13 ms, ffn 6.42 ms, head 1.26 ms
+T 369
+DONE 8 8 5255.5 127.8 length 0 0 0
+sfnx: slot 0: prompt 8 tokens = 0 reused + 8 read in 5255 ms, 8 generated in 128 ms (62.6 tok/s), drafts 0 of 0, 8 rounds (0 with lookup drafts, 15.97 ms a round)
+PP 7 8
+RESUME 0
+prof: T=1 attn 8.15 ms, ffn 6.57 ms, head 1.25 ms
+T 314
+prof: T=1 attn 8.12 ms, ffn 6.36 ms, head 1.26 ms
+T 26813
+prof: T=1 attn 8.13 ms, ffn 6.33 ms, head 1.25 ms
+T 271
+prof: T=1 attn 8.13 ms, ffn 6.31 ms, head 1.25 ms
+T 248068
+prof: T=1 attn 8.14 ms, ffn 6.33 ms, head 1.26 ms
+T 198
+prof: T=1 attn 8.13 ms, ffn 6.30 ms, head 1.26 ms
+T 760
+prof: T=1 attn 8.13 ms, ffn 6.32 ms, head 1.26 ms
+T 1156
+prof: T=1 attn 8.13 ms, ffn 6.32 ms, head 1.25 ms
+T 369
+DONE 8 8 1936.4 127.2 length 0 0 0
+sfnx: slot 0: prompt 8 tokens = 0 reused + 8 read in 1936 ms, 8 generated in 127 ms (62.9 tok/s), drafts 0 of 0, 8 rounds (0 with lookup drafts, 15.90 ms a round)
+EXIT=0
