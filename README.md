@@ -10,7 +10,7 @@
 | 阶段 0 | 侦察确认：判定 30GiB RAM 装不下 50.29GB pinned host → 见 `docs/stage0-notes.md` | ✅ 完成（NO-GO 内存墙）|
 | 阶段 1 | 单卡化改造（NCARD=1） | ✅ 完成 → `docs/stage1-2-report.md` |
 | 阶段 2 | 编译 + 冒烟 | ✅ 编译出 `bin/basalt-1card`；加载实测被 OOM 杀（内存墙复现）|
-| 阶段 3 | 加载 + 无 drafter 实测 | ⏳ |
+| 阶段 3 | 加载 + 无 drafter 实测 | ⚠️ 磁盘流式专家层跑通（3.5→5.6 tok/s），受带宽/容量上限约束达不到 65 tok/s → `docs/stage3-report.md` |
 | 阶段 4 | drafter 接入 + 调优 | ⏳ |
 | 阶段 5 | 正式 benchmark（同口径对比 strata） | ⏳ |
 
@@ -25,7 +25,8 @@
 
 ```
 docs/plan.md      Basalt 单卡化改造规划书（v2，已审查修订）
-docs/stage0-notes.md  阶段 0 侦察纪要（待填）
+docs/stage0-notes.md  阶段 0 侦察纪要
+docs/stage3-report.md 阶段 3B 磁盘流式专家层报告（实测 + 天花板分析）
 bench/q38_bench3.py    单路/双路 prefill+decode benchmark（防 cache 命中版）
 bench/q38_bench4.py    含单路对照 + 多 seed 的全套 benchmark
 ```
