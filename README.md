@@ -1,0 +1,47 @@
+# basalt-1card-qwen38
+
+**目标**：把 [hicaonmb/basalt-turing](https://github.com/hicaonmb/basalt-turing)（原本为双卡 TP2 写的 Turing sm_75 引擎）改造成**单卡版**，在单张 RTX 2080 Ti 22G 上跑 **Qwen3.8-Flash-Next**（UD-IQ3_XXS），并冲击现有部署（strata 0.2.48 引擎）约 65 tok/s 的解码速度基线。
+
+## 状态
+
+| 阶段 | 内容 | 状态 |
+|---|---|---|
+| 规划 | 勘察源码 + 评审修订 | ✅ 完成 → [`docs/plan.md`](docs/plan.md) |
+| 阶段 0 | 侦察确认（专家 host 层、多分片 GGUF 支持等） | ⏳ 待执行 |
+| 阶段 1 | 单卡化改造（NCARD=1） | ⏳ |
+| 阶段 2 | 编译 + 冒烟 | ⏳ |
+| 阶段 3 | 加载 + 无 drafter 实测 | ⏳ |
+| 阶段 4 | drafter 接入 + 调优 | ⏳ |
+| 阶段 5 | 正式 benchmark（同口径对比 strata） | ⏳ |
+
+## 关键发现（详见 docs/plan.md）
+
+- **basalt-turing 的 TP2 引擎默认几何就是 Flash-Next**（N=2560, 48 层, 512 专家, TOPK=10），Qwen4-35B-A3B 只是 opt-in 分支 —— 无需模型移植，只做单卡化
+- 引擎入口 `sfnx` 吃**原生 GGUF**（`--serve --native MODEL.gguf --mtp RT --draft-vocab ...`），与 strata 现役部署同源，本地 4 分片 UD-IQ3_XXS GGUF 可直接复用，不必下载 87.6GB 的 `.basalt` 包
+- 关 drafter 用 `--draft none` / `FNX_SPECULATE=0`；`--spec K` 是草稿窗口长度
+- 最大风险：专家 host 层是 pinned RAM 而非 mmap，77.9GB 权重对 30G RAM 是 go/no-go 判定点（阶段 0 确认）
+
+## 目录
+
+```
+docs/plan.md      Basalt 单卡化改造规划书（v2，已审查修订）
+docs/stage0-notes.md  阶段 0 侦察纪要（待填）
+bench/q38_bench3.py    单路/双路 prefill+decode benchmark（防 cache 命中版）
+bench/q38_bench4.py    含单路对照 + 多 seed 的全套 benchmark
+```
+
+## 基线参考（strata 0.2.48 + 引擎 0.1.97，同卡同模型）
+
+| 场景 | 数值 |
+|---|---|
+| 单路 decode 300 tok 稳态 | 61–67.5 tok/s |
+| 单路 99K 全新 prefill | 492 tok/s |
+| 双路 decode 合计 | ~120–135 tok/s |
+| 混合（99K prefill + decode） | 446 / 50.7 tok/s |
+
+**本项目的成功线：decode ≥ 65 tok/s。**
+
+## 说明
+
+- 公开仓库：文档中的内网地址、SSH 用户、服务端点均已脱敏；bench 脚本的 API key 改为读环境变量 `STRATA_API_KEY`。
+- 执行纪律（本项目内部流程）：改配置前备份；删除文件须报批；测试避开生产服务的 GPU。
