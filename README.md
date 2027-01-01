@@ -7,9 +7,9 @@
 | 阶段 | 内容 | 状态 |
 |---|---|---|
 | 规划 | 勘察源码 + 评审修订 | ✅ 完成 → [`docs/plan.md`](docs/plan.md) |
-| 阶段 0 | 侦察确认（专家 host 层、多分片 GGUF 支持等） | ⏳ 待执行 |
-| 阶段 1 | 单卡化改造（NCARD=1） | ⏳ |
-| 阶段 2 | 编译 + 冒烟 | ⏳ |
+| 阶段 0 | 侦察确认：判定 30GiB RAM 装不下 50.29GB pinned host → 见 `docs/stage0-notes.md` | ✅ 完成（NO-GO 内存墙）|
+| 阶段 1 | 单卡化改造（NCARD=1） | ✅ 完成 → `docs/stage1-2-report.md` |
+| 阶段 2 | 编译 + 冒烟 | ✅ 编译出 `bin/basalt-1card`；加载实测被 OOM 杀（内存墙复现）|
 | 阶段 3 | 加载 + 无 drafter 实测 | ⏳ |
 | 阶段 4 | drafter 接入 + 调优 | ⏳ |
 | 阶段 5 | 正式 benchmark（同口径对比 strata） | ⏳ |

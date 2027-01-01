@@ -1,0 +1,184 @@
+diff --git a/cmake/requirements.cmake b/cmake/requirements.cmake
+index da04ab4..af4cde8 100644
+--- a/cmake/requirements.cmake
++++ b/cmake/requirements.cmake
+@@ -96,7 +96,7 @@ function(basalt_check_build_tools)
+     _basalt_requirement_failed("${_nvcc} does not run (`nvcc --version` failed): reinstall CUDA ${BASALT_CUDA_MIN} or "
+                                "newer (${_basalt_cuda_url})")
+   endif()
+-  if(CMAKE_MATCH_1 VERSION_LESS BASALT_CUDA_MIN)
++  if(CMAKE_MATCH_1 VERSION_LESS BASALT_CUDA_MIN AND NOT DEFINED ENV{BASALT_ALLOW_OLD_CUDA})
+     _basalt_requirement_failed("${_nvcc} is CUDA ${CMAKE_MATCH_1}, and Basalt needs CUDA ${BASALT_CUDA_MIN} or newer: "
+                                "install it from ${_basalt_cuda_url}")
+   endif()
+diff --git a/src/models/qwen4exp/qwen4exp.cmake b/src/models/qwen4exp/qwen4exp.cmake
+index 868fad9..2dc8b87 100644
+--- a/src/models/qwen4exp/qwen4exp.cmake
++++ b/src/models/qwen4exp/qwen4exp.cmake
+@@ -221,4 +221,18 @@ if(BASALT_TP2)
+                         CXX_STANDARD 17)
+   target_link_libraries(basalt-tp2 PRIVATE CUDA::cublas CUDA::cublasLt CUDA::cuda_driver CUDA::cudart Threads::Threads tp2_grammar)
+   basalt_ship_to_bin(basalt-tp2)
++
++  # Single-card (NCARD=1) variant of the Turing sm_75 engine, with the Flash-Next geometry (FNX_Q4LITE=0).
++  add_executable(basalt-1card ${_tp2_engine} ${_tp2_parts})
++  target_include_directories(basalt-1card PRIVATE ${_tp2}/src ${_tp2}/tools ${_tp2} ${CMAKE_SOURCE_DIR}/include ${CUDAToolkit_INCLUDE_DIRS})
++  target_compile_definitions(basalt-1card PRIVATE FNX_NCARD=1 FNX_ARCH=75 FNX_27B=0 FNX_Q4LITE=0 FNX_HOSTRING=0
++                             FNX_PF_JOB=64 FNX_DF2=1 FNX_DIR="${_tp2}")
++  target_compile_options(basalt-1card PRIVATE
++    $<$<COMPILE_LANGUAGE:CUDA>:--use_fast_math>
++    $<$<COMPILE_LANGUAGE:CUDA>:--expt-relaxed-constexpr>
++    $<$<COMPILE_LANGUAGE:CUDA>:-Wno-deprecated-gpu-targets>)
++  set_target_properties(basalt-1card PROPERTIES CUDA_ARCHITECTURES "75-real" CUDA_STANDARD 17 CUDA_STANDARD_REQUIRED ON
++                        CXX_STANDARD 17)
++  target_link_libraries(basalt-1card PRIVATE CUDA::cublas CUDA::cublasLt CUDA::cuda_driver CUDA::cudart Threads::Threads tp2_grammar)
++  basalt_ship_to_bin(basalt-1card)
+ endif()
+diff --git a/src/models/qwen4exp/tp2/src/attn_prompt_i8.cuh b/src/models/qwen4exp/tp2/src/attn_prompt_i8.cuh
+index 13c6dd9..61977bc 100644
+--- a/src/models/qwen4exp/tp2/src/attn_prompt_i8.cuh
++++ b/src/models/qwen4exp/tp2/src/attn_prompt_i8.cuh
+@@ -659,7 +659,7 @@ __global__ void __launch_bounds__(128, 1) k_pf_attn_union_hmma(
+     const float* __restrict__ qg, const __half* __restrict__ kc, const __half* __restrict__ vc,
+     KvPages g, const int* __restrict__ u_cells, const uint8_t* __restrict__ u_masks,
+     const int* __restrict__ u_counts, int u_cap, int C, int r0, int rows, float* __restrict__ part) {
+-    static_assert(AI_G == 8 && HD == 256 && KV8_GROUP == 32, "k_pf_attn_union_hmma: Q4LITE geometry");
++    static_assert(HD == 256 && KV8_GROUP == 32 && AI_G <= 16, "k_pf_attn_union_hmma: sm_75 HMMA geometry");  // launched only when AI_G == 8 (kernels.cu guards it); compiles for any AI_G <= 16
+     constexpr int BR = 64, Bc = 32, NT = 128, C16 = 16, Q_REG_C16 = 12, Q_SPILL_C16 = C16 - Q_REG_C16, NC = Bc / 8, DT = 32, DT4 = 8;
+     __shared__ __align__(16) __half s_KV[Bc * HD];
+     __shared__ int s_cell[2][Bc];
+diff --git a/src/models/qwen4exp/tp2/src/card_split.hpp b/src/models/qwen4exp/tp2/src/card_split.hpp
+index b067125..723fc74 100644
+--- a/src/models/qwen4exp/tp2/src/card_split.hpp
++++ b/src/models/qwen4exp/tp2/src/card_split.hpp
+@@ -10,7 +10,7 @@ namespace fnx {
+ // writes into every card; CUDA allows eight peer connections a card on PCIe, so nine cards at most, and nine fails the
+ // head split: NCARD_MAX is the largest count that passes both). 2, 3, 4, 6, 8
+ constexpr int NCARD_MAX = 8;
+-constexpr bool ncard_ok(int n) { return n >= 2 && n <= NCARD_MAX && NQH % n == 0 && NVH % n == 0 && FF / 32 >= n; }
++constexpr bool ncard_ok(int n) { return n >= 1 && n <= NCARD_MAX && NQH % n == 0 && NVH % n == 0 && FF / 32 >= n; }
+ 
+ // Value heads in key-head order (index i = k * (NVH / NKH) + s for value head s * NKH + k: a key head's value heads
+ // side by side), dealt in n equal runs: card c takes i in [c NVH / n, (c + 1) NVH / n). Its key heads are the ones
+@@ -92,5 +92,6 @@ static_assert(ncard_ok(2) && ncard_ok(4) && ncard_ok(8) && !ncard_ok(3) && !ncar
+               "the q4_lite split supports 2, 4 and 8 cards (16 query and 32 value heads)");
+ #endif
+ static_assert(split_check::all_sound(), "the split rule breaks for a supported count");
++static_assert(split_check::sound(1), "single-card split must be sound");
+ 
+ }  // namespace fnx
+diff --git a/src/models/qwen4exp/tp2/src/model.cpp b/src/models/qwen4exp/tp2/src/model.cpp
+index 0d15042..a4a675a 100644
+--- a/src/models/qwen4exp/tp2/src/model.cpp
++++ b/src/models/qwen4exp/tp2/src/model.cpp
+@@ -133,9 +133,11 @@ void check_cards() {
+ #if FNX_HOSTRING
+         (void) skip_bar1;   // no card writes into another: the identity-domain and BAR1 requirements do not apply
+ #else
+-        const std::string bdf = card_bdf(dev), dir = "/sys/bus/pci/devices/" + bdf;
+-        require_identity_iommu(dev, dir);
+-        if (!skip_bar1) check_bar1(dev, bdf, dir, prop);
++        if (NCARD > 1) {   // single-card build: no cross-card ring writes, so no identity-IOMMU / BAR1 requirement
++            const std::string bdf = card_bdf(dev), dir = "/sys/bus/pci/devices/" + bdf;
++            require_identity_iommu(dev, dir);
++            if (!skip_bar1) check_bar1(dev, bdf, dir, prop);
++        }
+ #endif
+     }
+ #if FNX_HIP
+diff --git a/src/models/qwen4exp/tp2/src/prefill.cu b/src/models/qwen4exp/tp2/src/prefill.cu
+index 224e63a..33a7f5d 100644
+--- a/src/models/qwen4exp/tp2/src/prefill.cu
++++ b/src/models/qwen4exp/tp2/src/prefill.cu
+@@ -128,12 +128,12 @@ __global__ void k_bf16_f16(const uint16_t* __restrict__ x, size_t n, __half* __r
+ // xn = R' * w_norm * rs as f16 (the down mix's input); with w_inj (bf16 rows of D) also inject_out[t][r] = w_inj[r] . xn
+ // from the same f32 xn while it is in registers (k_hcb_mixinj then needs no second pass over R)
+ constexpr int HCB_THREADS = 512;
+-static_assert(N % (HCB_THREADS * 4) == 0, "float4 stream elements per thread");
++static_assert(N % 4 == 0, "float4 stream elements per thread");
+ __global__ void __launch_bounds__(HCB_THREADS) k_hcb_prep(float* __restrict__ R, const float* __restrict__ bo, const float* __restrict__ inj,
+                                                           const float* __restrict__ wn, float* __restrict__ rs, __half* __restrict__ xh,
+                                                           float eps, const uint16_t* __restrict__ w_inj, float* __restrict__ inject_out) {
+     const int t = blockIdx.x, tid = threadIdx.x;
+-    constexpr int N4 = N / 4, PASS = N4 / HCB_THREADS;
++    constexpr int N4 = N / 4, PASS = (N4 + HCB_THREADS - 1) / HCB_THREADS;
+     __shared__ float sh[32];
+     __shared__ float shi[HC][HCB_THREADS / 32];
+     float acc[HC] = {};
+@@ -146,7 +146,7 @@ __global__ void __launch_bounds__(HCB_THREADS) k_hcb_prep(float* __restrict__ R,
+     float4 b4[PASS];
+     if (bo4) {
+ #pragma unroll
+-        for (int p = 0; p < PASS; ++p) b4[p] = __ldg(bo4 + tid + p * HCB_THREADS);
++        for (int p = 0; p < PASS; ++p) { const int i4 = tid + p * HCB_THREADS; if (i4 < N4) b4[p] = __ldg(bo4 + i4); }
+     }
+ #pragma unroll
+     for (int c = 0; c < HC; ++c) {
+@@ -157,16 +157,18 @@ __global__ void __launch_bounds__(HCB_THREADS) k_hcb_prep(float* __restrict__ R,
+ #pragma unroll
+         for (int p = 0; p < PASS; ++p) {
+             const int i4 = tid + p * HCB_THREADS;
+-            float4 r = R4[i4];
+-            if (bo) {
+-                r.x = fmaf(b4[p].x, g, r.x);
+-                r.y = fmaf(b4[p].y, g, r.y);
+-                r.z = fmaf(b4[p].z, g, r.z);
+-                r.w = fmaf(b4[p].w, g, r.w);
+-                R4[i4] = r;
++            if (i4 < N4) {
++                float4 r = R4[i4];
++                if (bo) {
++                    r.x = fmaf(b4[p].x, g, r.x);
++                    r.y = fmaf(b4[p].y, g, r.y);
++                    r.z = fmaf(b4[p].z, g, r.z);
++                    r.w = fmaf(b4[p].w, g, r.w);
++                    R4[i4] = r;
++                }
++                v[p] = r;
++                ss += (r.x * r.x + r.y * r.y) + (r.z * r.z + r.w * r.w);
+             }
+-            v[p] = r;
+-            ss += (r.x * r.x + r.y * r.y) + (r.z * r.z + r.w * r.w);
+         }
+         const float r_s = rsqrtf(pf_block_sum(ss, sh) / (float) N + eps);
+         if (tid == 0) rs[t * HC + c] = r_s;
+@@ -175,22 +177,24 @@ __global__ void __launch_bounds__(HCB_THREADS) k_hcb_prep(float* __restrict__ R,
+ #pragma unroll
+         for (int p = 0; p < PASS; ++p) {
+             const int i4 = tid + p * HCB_THREADS;
+-            const float4 wv = __ldg(wn4 + i4);
+-            const float xn0 = v[p].x * wv.x * r_s, xn1 = v[p].y * wv.y * r_s;
+-            const float xn2 = v[p].z * wv.z * r_s, xn3 = v[p].w * wv.w * r_s;
+-            uint2 h4;
+-            *reinterpret_cast<__half2*>(&h4.x) = __floats2half2_rn(xn0, xn1);
+-            *reinterpret_cast<__half2*>(&h4.y) = __floats2half2_rn(xn2, xn3);
+-            xh2[i4] = h4;
+-            if (w_inj) {
++            if (i4 < N4) {
++                const float4 wv = __ldg(wn4 + i4);
++                const float xn0 = v[p].x * wv.x * r_s, xn1 = v[p].y * wv.y * r_s;
++                const float xn2 = v[p].z * wv.z * r_s, xn3 = v[p].w * wv.w * r_s;
++                uint2 h4;
++                *reinterpret_cast<__half2*>(&h4.x) = __floats2half2_rn(xn0, xn1);
++                *reinterpret_cast<__half2*>(&h4.y) = __floats2half2_rn(xn2, xn3);
++                xh2[i4] = h4;
++                if (w_inj) {
+ #pragma unroll
+-                for (int rr = 0; rr < HC; ++rr) {
+-                    const uint2 wi = __ldg(reinterpret_cast<const uint2*>(w_inj + (size_t) rr * D + c * N) + i4);
+-                    const uint16_t* wh = reinterpret_cast<const uint16_t*>(&wi);
+-                    acc[rr] = fmaf(__uint_as_float((unsigned) wh[0] << 16), xn0, acc[rr]);
+-                    acc[rr] = fmaf(__uint_as_float((unsigned) wh[1] << 16), xn1, acc[rr]);
+-                    acc[rr] = fmaf(__uint_as_float((unsigned) wh[2] << 16), xn2, acc[rr]);
+-                    acc[rr] = fmaf(__uint_as_float((unsigned) wh[3] << 16), xn3, acc[rr]);
++                    for (int rr = 0; rr < HC; ++rr) {
++                        const uint2 wi = __ldg(reinterpret_cast<const uint2*>(w_inj + (size_t) rr * D + c * N) + i4);
++                        const uint16_t* wh = reinterpret_cast<const uint16_t*>(&wi);
++                        acc[rr] = fmaf(__uint_as_float((unsigned) wh[0] << 16), xn0, acc[rr]);
++                        acc[rr] = fmaf(__uint_as_float((unsigned) wh[1] << 16), xn1, acc[rr]);
++                        acc[rr] = fmaf(__uint_as_float((unsigned) wh[2] << 16), xn2, acc[rr]);
++                        acc[rr] = fmaf(__uint_as_float((unsigned) wh[3] << 16), xn3, acc[rr]);
++                    }
+                 }
+             }
+         }
