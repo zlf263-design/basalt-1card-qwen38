@@ -1,0 +1,11 @@
+gguf: 761 dense/small tensors converted to Q8_0/F32 at load (the file's routed experts keep their types)
+fnx: token_embd.weight and per_layer_token_embd.weight stay in the mapping (FNX_TABLE_PRELOAD=0)
+fnx: FNX_EXPERT_DISK: 24576 routed experts, 31.64 GiB in the mapping, 11.5 GiB of VRAM slots (FNX_EXPERT_VRAM_GIB)
+fnx: 8932 of 24576 routed experts in VRAM slots; the rest stay in the mapping (11.5 GiB), ranked by /home/user/basalt-turing/src/models/qwen4exp/tp2/data/expert-routes.bin
+fnx: FNX_EXPERT_DISK: 15644 routed experts (20.1 GiB) pinned in host RAM as slot images (FNX_EXPERT_HOST_GIB)
+fnx: FNX_L39_ZERO_HEADS=1: zeroing blk.39.attn_output heads 9 & 12 on card 0 (16 blocks)
+fnx: weights read in 0.1 s of reading (0.0 GB from the disk, 0.0 GB from the page cache), placed in 19.2 s
+gguf: released 3.82 GiB of load-time converted tensors (2 kept, 1.26 GiB)
+/home/user/run2.sh: line 14: 244928 Done                       printf 'GEN %s 3710,369,314,760,314,284,314,6511\nGEN %s 3710,369,314,760,314,284,314,6511\nGEN %s 3710,369,314,760,314,284,314,6511\n' ${N:-128} ${N:-128} ${N:-128}
+     244929 Killed                     | timeout 1500 ./bin/basalt-1card --serve --native $M --draft none --max-context 4096
+EXIT=137

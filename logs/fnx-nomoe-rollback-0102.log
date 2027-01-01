@@ -1,0 +1,245 @@
+gguf: 761 dense/small tensors converted to Q8_0/F32 at load (the file's routed experts keep their types)
+fnx: token_embd.weight and per_layer_token_embd.weight stay in the mapping (FNX_TABLE_PRELOAD=0)
+fnx: FNX_EXPERT_DISK: 24576 routed experts, 31.64 GiB in the mapping, 11.5 GiB of VRAM slots (FNX_EXPERT_VRAM_GIB)
+fnx: 8932 of 24576 routed experts in VRAM slots; the rest stay in the mapping (11.5 GiB), ranked by /home/user/basalt-turing/src/models/qwen4exp/tp2/data/expert-routes.bin
+fnx: FNX_EXPERT_DISK: 15644 routed experts (20.1 GiB) pinned in host RAM as slot images (FNX_EXPERT_HOST_GIB)
+fnx: FNX_L39_ZERO_HEADS=1: zeroing blk.39.attn_output heads 9 & 12 on card 0 (16 blocks)
+fnx: weights read in 0.1 s of reading (0.0 GB from the disk, 0.0 GB from the page cache), placed in 19.4 s
+gguf: released 3.82 GiB of load-time converted tensors (2 kept, 1.26 GiB)
+fnx: FNX_EXPERT_DISK: host tier filled, 20624 MiB pinned in 42.1 s
+fnx: meminfo after the weights: card 0 5021 MiB free of 21999 MiB
+fnx: K/V page: 12 slots (no MTP draft slot)
+fnx: prompt path: 4096 rows, 4 chunks a pass (the cards hold 5021 MiB free after the weights, the K/V pool 106 MiB)
+fnx: NVLink/CUDA P2P enabled between 1 cards (device-memory rings, prompt P2P push)
+fnx: card 0: 68 SMs: the hc read runs its 80 blocks of work on 68
+fnx: warm: prompt path (1100 tokens) ...
+fnx: warm: prompt path done
+fnx: warm: verify windows ...
+fnx: warm: verify 1 rows done
+fnx: warm: verify 16 rows done
+sfnx: loaded in 89.3 s, context 4096, MTP K=1, lookup 15, 1 slot(s); 1 cards, sums between them fp16; K/V pool (int8) 8064 positions free; VRAM free 505 MiB
+INFO engine=sfnx version=0.2 spec=1 conversation_cache_mib=0
+READY 4096 stop
+PP 7 8
+RESUME 0
+T 314
+T 26813
+T 271
+T 248068
+T 198
+T 760
+T 1156
+T 369
+T 9859
+T 328
+T 3710
+T 369
+T 279
+T 6511
+T 314
+T 6535
+T 7285
+T 8552
+T 279
+T 7132
+T 36412
+T 41019
+T 13
+T 561
+T 4087
+T 369
+T 29350
+T 25
+T 1478
+T 21318
+T 369
+T 279
+T 6511
+T 314
+T 6535
+T 13
+T 198
+T 248069
+T 271
+T 760
+T 6511
+T 314
+T 6535
+T 369
+T 2972
+T 3446
+T 21318
+T 159034
+T 1049
+T 369
+T 7172
+T 303
+T 279
+T 17631
+T 919
+T 314
+T 279
+T 3046
+T 321
+T 16545
+T 430
+T 279
+T 10407
+T 314
+T 279
+T 9908
+T 314
+T 6535
+T 13
+T 248044
+DONE 70 8 4432.8 4101.8 stop 0 0 0
+sfnx: slot 0: prompt 8 tokens = 0 reused + 8 read in 4433 ms, 70 generated in 4102 ms (17.1 tok/s), drafts 0 of 0, 70 rounds (0 with lookup drafts, 58.60 ms a round)
+PP 7 8
+RESUME 0
+T 314
+T 26813
+T 271
+T 248068
+T 198
+T 760
+T 1156
+T 369
+T 9859
+T 328
+T 3710
+T 369
+T 279
+T 6511
+T 314
+T 6535
+T 7285
+T 8552
+T 279
+T 7132
+T 36412
+T 41019
+T 13
+T 561
+T 4087
+T 369
+T 29350
+T 25
+T 1478
+T 21318
+T 369
+T 279
+T 6511
+T 314
+T 6535
+T 13
+T 198
+T 248069
+T 271
+T 760
+T 6511
+T 314
+T 6535
+T 369
+T 2972
+T 3446
+T 21318
+T 159034
+T 1049
+T 369
+T 7172
+T 303
+T 279
+T 17631
+T 919
+T 314
+T 279
+T 3046
+T 321
+T 16545
+T 430
+T 279
+T 10407
+T 314
+T 279
+T 9908
+T 314
+T 6535
+T 13
+T 248044
+DONE 70 8 13365.0 1183.6 stop 0 0 0
+sfnx: slot 0: prompt 8 tokens = 0 reused + 8 read in 13365 ms, 70 generated in 1184 ms (59.1 tok/s), drafts 0 of 0, 70 rounds (0 with lookup drafts, 16.91 ms a round)
+PP 7 8
+RESUME 0
+T 314
+T 26813
+T 271
+T 248068
+T 198
+T 760
+T 1156
+T 369
+T 9859
+T 328
+T 3710
+T 369
+T 279
+T 6511
+T 314
+T 6535
+T 7285
+T 8552
+T 279
+T 7132
+T 36412
+T 41019
+T 13
+T 561
+T 4087
+T 369
+T 29350
+T 25
+T 1478
+T 21318
+T 369
+T 279
+T 6511
+T 314
+T 6535
+T 13
+T 198
+T 248069
+T 271
+T 760
+T 6511
+T 314
+T 6535
+T 369
+T 2972
+T 3446
+T 21318
+T 159034
+T 1049
+T 369
+T 7172
+T 303
+T 279
+T 17631
+T 919
+T 314
+T 279
+T 3046
+T 321
+T 16545
+T 430
+T 279
+T 10407
+T 314
+T 279
+T 9908
+T 314
+T 6535
+T 13
+T 248044
+DONE 70 8 11992.1 1060.9 stop 0 0 0
+sfnx: slot 0: prompt 8 tokens = 0 reused + 8 read in 11992 ms, 70 generated in 1061 ms (66.0 tok/s), drafts 0 of 0, 70 rounds (0 with lookup drafts, 15.16 ms a round)
+EXIT=0
